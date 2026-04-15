@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DBMS Lab – 10 Experiments + Viva</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #1e1e1e;
+      color: #f4f4f9;
+    }
+    h1 {
+      margin-bottom: 10px;
+      font-size: 24px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #2b2b2b;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .card-header h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.2;
+      color: #b0e0ff;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.25s;
+      flex-shrink: 0;
+    }
+    button.copied { background: #28a745; transform: scale(0.98); }
+    pre {
+      background: #1e1e1e;
+      color: #ccc;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      max-height: 500px;
+      overflow: hidden;
+      position: relative;
+      margin: 8px 0 12px 0;
+      border: 1px solid #3a3a3a;
+      line-height: 1.4;
+    }
+    pre::after {
+      content: "...";
+      position: absolute;
+      bottom: 6px;
+      right: 10px;
+      background: #1e1e1e;
+      padding: 0 4px;
+      color: #888;
+    }
+    code { font-family: 'Consolas', 'Monaco', monospace; white-space: pre-wrap; }
+    .hidden { display: none; }
+    footer {
+      margin-top: 30px;
+      color: #888;
+      font-size: 13px;
+      text-align: center;
+      border-top: 1px solid #333;
+      padding-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🗄️ DBMS Lab – 10 Experiments (Step‑by‑Step in Copied Code)</h1>
+  <div class="container">
+
+    <!-- 1. DDL -->
+    <div class="card">
+      <div class="card-header">
+        <h3>1. SQL DDL – Table, View, Index, Sequence</h3>
+        <button onclick="copyCode('code1', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code1" class="hidden">
+# ============================================
+# EXPERIMENT 1 : DATA DEFINITION LANGUAGE (DDL)
+# ============================================
+# ZERO TO HERO GUIDE: From MySQL installation to running DDL commands.
+# Every step and every SQL line is explained in plain language.
+
+# ---------- STEP 0 : INSTALL MYSQL ON UBUNTU ----------
+# Open a terminal (Ctrl+Alt+T). Type these commands one by one.
+sudo apt update
+# 'sudo' = run as administrator. 'apt update' = refresh list of available software.
+
+sudo apt install mysql-server -y
+# Installs MySQL database server. '-y' automatically answers "yes" to prompts.
+
+sudo systemctl start mysql
+# Starts the MySQL service so it runs in the background.
+
+sudo mysql_secure_installation
+# A wizard to set a root password and secure your installation.
+# Follow the prompts: set a password (remember it!), answer Y to all questions.
+
+# ---------- STEP 1 : LOGIN TO MYSQL ----------
+sudo mysql -u root -p
+# 'mysql' = command to enter the MySQL shell.
+# '-u root' = user is 'root' (the admin).
+# '-p' = prompt for password. Type the password you set above.
+
+# ---------- STEP 2 : CREATE A DATABASE ----------
+CREATE DATABASE ddl_demo;
+# 'CREATE DATABASE' makes a new container for your tables.
+# 'ddl_demo' is just a name; you can choose any name.
+
+USE ddl_demo;
+# Tells MySQL to use this database for all following commands.
+
+# ---------- STEP 3 : DDL COMMANDS WITH LINE‑BY‑LINE TEACHING ----------
+
+-- 1. CREATE TABLE : defines the structure of a new table.
+CREATE TABLE Student (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(30),
+    Branch VARCHAR(20),
+    Marks INT
+);
+# CREATE TABLE = creates a new table.
+# StudentID, Name, Branch, Marks are column names.
+# INT = integer number. VARCHAR(30) = text up to 30 characters.
+# PRIMARY KEY = makes StudentID unique for every row; cannot be NULL.
+# Why? A primary key uniquely identifies each student record.
+
+-- 2. INSERT : adds rows (records) into the table.
+INSERT INTO Student VALUES 
+(101, 'Asha', 'CSE', 85),
+(102, 'Rahul', 'IT', 78),
+(103, 'Neha', 'CSE', 92);
+# INSERT INTO adds rows. The order of values must match the column order.
+# Each row is enclosed in parentheses, separated by commas.
+
+-- 3. SELECT : retrieves data from the table.
+SELECT * FROM Student;
+# SELECT = reads data. '*' means all columns. This displays the entire table.
+
+-- 4. ALTER TABLE : modifies the structure of an existing table.
+ALTER TABLE Student ADD City VARCHAR(20);
+# ALTER TABLE changes the table. ADD City VARCHAR(20) adds a new column named 'City'.
+# Existing rows will have NULL in this column initially.
+
+-- 5. DESCRIBE : shows the table structure (columns, types, keys).
+DESC Student;
+# Useful to verify your table design.
+
+-- 6. CREATE VIEW : creates a virtual table based on a SELECT query.
+CREATE VIEW CSE_Students AS 
+SELECT Name, Marks FROM Student WHERE Branch = 'CSE';
+# A VIEW is a saved query. It doesn't store data; it runs the SELECT each time you use it.
+# Here we create a view that shows only students from the CSE branch.
+# Benefits: simplifies complex queries, enhances security by hiding columns.
+
+-- 7. CREATE INDEX : creates an index to speed up searches.
+CREATE INDEX idx_name ON Student(Name);
+# An INDEX is like a book's index. Without it, MySQL scans the whole table (slow).
+# With an index on 'Name', searching by name becomes much faster.
+# 'idx_name' is just a name for the index.
+
+-- 8. SEQUENCE simulation using AUTO_INCREMENT.
+CREATE TABLE SeqDemo (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dummy CHAR(1)
+);
+# AUTO_INCREMENT automatically generates a unique number for each new row.
+# When you insert a row without specifying 'id', MySQL assigns the next number (1,2,3...).
+# This is MySQL's way of creating a sequence.
+
+INSERT INTO SeqDemo (dummy) VALUES ('A'), ('B');
+SELECT * FROM SeqDemo;
+# Observe how 'id' values are automatically 1 and 2.
+
+-- 9. TRUNCATE : removes all rows quickly, keeps table structure.
+TRUNCATE TABLE Student;
+# TRUNCATE deletes every row from the table but keeps the table structure.
+# It is faster than DELETE because it doesn't log each row removal.
+# It also resets AUTO_INCREMENT counters back to 1.
+
+-- 10. DROP : deletes objects completely.
+DROP VIEW CSE_Students;
+DROP TABLE Student;
+DROP TABLE SeqDemo;
+# DROP removes the object entirely (view or table). Cannot be undone easily.
+
+EXIT;
+# Leaves the MySQL shell and returns to the terminal.
+
+# ========== CONCEPT SUMMARY (DDL) ==========
+# • DDL = Data Definition Language → defines database structure.
+# • CREATE = makes new objects (database, table, view, index).
+# • ALTER = changes an existing object.
+# • DROP = deletes an object.
+# • TRUNCATE = removes all rows but keeps structure.
+# • PRIMARY KEY = unique identifier for each row (cannot be NULL).
+# • VIEW = virtual table based on a SELECT query (no physical storage).
+# • INDEX = data structure (B‑Tree) that speeds up data retrieval.
+# • AUTO_INCREMENT = automatically generates sequential numbers.
+      </code>
+    </div>
+
+    <!-- 2. DML + Joins + Subqueries -->
+    <div class="card">
+      <div class="card-header">
+        <h3>2. DML – Joins, Subqueries, Aggregates</h3>
+        <button onclick="copyCode('code2', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code2" class="hidden">
+# ============================================
+# EXPERIMENT 2 : DML, JOINS, SUBQUERIES, AGGREGATES
+# ============================================
+# STEP‑BY‑STEP GUIDE: Learn INSERT, UPDATE, DELETE, SELECT with joins and subqueries.
+
+# ---------- STEP 1 : LOGIN TO MYSQL ----------
+sudo mysql -u root -p
+# Enter your MySQL root password.
+
+# ---------- STEP 2 : CREATE DATABASE AND TABLES ----------
+CREATE DATABASE dml_demo;
+USE dml_demo;
+
+# ----- CREATE PARENT TABLE (Department) -----
+CREATE TABLE Department (
+    DeptID INT PRIMARY KEY,
+    DeptName VARCHAR(20)
+);
+# Department table stores department information.
+
+INSERT INTO Department VALUES (1,'CSE'), (2,'IT'), (3,'ENTC');
+
+# ----- CREATE CHILD TABLE (Student) WITH FOREIGN KEY -----
+CREATE TABLE Student (
+    StudID INT PRIMARY KEY,
+    Name VARCHAR(30),
+    Age INT,
+    Marks INT,
+    DeptID INT,
+    FOREIGN KEY (DeptID) REFERENCES Department(DeptID)
+);
+# FOREIGN KEY creates a link between Student and Department.
+# It ensures that every DeptID in Student exists in Department.DeptID.
+# This is called "referential integrity".
+
+INSERT INTO Student VALUES 
+(101,'Asha',19,85,1),
+(102,'Rahul',20,78,2),
+(103,'Neha',18,92,1),
+(104,'Amit',21,67,3),
+(105,'Sneha',19,88,2);
+
+# ----- DML OPERATIONS -----
+-- UPDATE : changes existing data.
+UPDATE Student SET Marks = 90 WHERE StudID = 101;
+# SET Marks = 90 changes the Marks column.
+# WHERE StudID = 101 restricts the change to only that row.
+# Without WHERE, all rows would be updated!
+
+-- DELETE : removes rows.
+DELETE FROM Student WHERE StudID = 104;
+# Removes the student with ID 104.
+
+# ----- AGGREGATE FUNCTIONS (work on multiple rows) -----
+SELECT 
+    AVG(Marks) AS Average_Marks,   # calculates average of Marks
+    MAX(Marks) AS Highest,         # maximum marks
+    MIN(Marks) AS Lowest,          # minimum marks
+    COUNT(*) AS Total_Students,    # counts number of rows
+    SUM(Marks) AS Total_Marks      # sum of all marks
+FROM Student;
+# These functions summarize data. 'AS' gives a column alias.
+
+# ----- JOINS -----
+-- INNER JOIN : returns only rows that have matching DeptID in both tables.
+SELECT Student.Name, Department.DeptName
+FROM Student 
+INNER JOIN Department ON Student.DeptID = Department.DeptID;
+# If a student has a DeptID that doesn't exist in Department, that row is excluded.
+
+-- LEFT JOIN : returns ALL rows from the left table (Student) + matching rows from right.
+SELECT Student.Name, Department.DeptName
+FROM Student 
+LEFT JOIN Department ON Student.DeptID = Department.DeptID;
+# If there is no matching department, DeptName will be NULL.
+
+-- RIGHT JOIN : opposite of LEFT – all rows from right table (Department) + matching left.
+SELECT Student.Name, Department.DeptName
+FROM Student 
+RIGHT JOIN Department ON Student.DeptID = Department.DeptID;
+# Shows departments even if no student belongs to them.
+
+-- UNION : combines results of two SELECTs (removes duplicates).
+SELECT Name FROM Student WHERE DeptID = 1
+UNION
+SELECT Name FROM Student WHERE Marks > 85;
+# UNION stacks the two result sets vertically. Columns must match in number and type.
+
+# ----- SUBQUERY (query inside another query) -----
+SELECT Name, Marks FROM Student
+WHERE Marks > (SELECT AVG(Marks) FROM Student);
+# The inner query (SELECT AVG...) runs first and returns a single value.
+# The outer query then uses that value to filter rows.
+
+# ----- VIEW (stored query) -----
+CREATE VIEW HighMarks AS 
+SELECT Name, Marks FROM Student WHERE Marks > 85;
+SELECT * FROM HighMarks;
+
+# ----- CLEANUP -----
+DROP VIEW HighMarks;
+DROP TABLE Student;
+DROP TABLE Department;
+DROP DATABASE dml_demo;
+EXIT;
+
+# ========== CONCEPT SUMMARY (DML & JOINS) ==========
+# • DML = Data Manipulation Language (INSERT, UPDATE, DELETE, SELECT).
+# • INNER JOIN = only rows where the join condition matches in both tables.
+# • LEFT JOIN = all rows from left table + matched rows from right (NULL if no match).
+# • RIGHT JOIN = all rows from right table + matched rows from left.
+# • SUBQUERY = a SELECT statement nested inside another SQL statement.
+# • Aggregate functions: AVG, SUM, COUNT, MIN, MAX – often used with GROUP BY.
+# • FOREIGN KEY = column that references a PRIMARY KEY in another table.
+      </code>
+    </div>
+
+    <!-- 3. Procedure & Function -->
+    <div class="card">
+      <div class="card-header">
+        <h3>3. Stored Procedure & Function (zip code)</h3>
+        <button onclick="copyCode('code3', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code3" class="hidden">
+# ============================================
+# EXPERIMENT 3 : STORED PROCEDURE & FUNCTION
+# ============================================
+# STEP‑BY‑STEP GUIDE: Create a procedure and function to insert zip codes with error handling.
+
+# ---------- STEP 1 : LOGIN TO MYSQL ----------
+sudo mysql -u root -p
+
+# ---------- STEP 2 : CREATE DATABASE AND TABLE ----------
+CREATE DATABASE proc_demo;
+USE proc_demo;
+
+CREATE TABLE zip_code_table (
+    zipcode INT PRIMARY KEY,
+    city VARCHAR(30),
+    state VARCHAR(30)
+);
+
+# ---------- STEP 3 : CHANGE DELIMITER ----------
+DELIMITER //
+# The delimiter is changed so that semicolons inside the procedure/function are not treated as end of statement.
+
+# ----- FUNCTION -----
+# A function MUST return a single value and can be used inside SELECT statements.
+CREATE FUNCTION check_zip(p_zip INT) RETURNS INT DETERMINISTIC
+BEGIN
+    DECLARE v_count INT;   -- local variable to hold the count
+    SELECT COUNT(*) INTO v_count FROM zip_code_table WHERE zipcode = p_zip;
+    RETURN v_count;        -- returns 0 if zip not found, >0 if it exists
+END //
+
+# ----- STORED PROCEDURE -----
+# A procedure performs actions. It does not have to return a value.
+CREATE PROCEDURE insert_zip(
+    IN p_zip INT,           -- 'IN' means input parameter
+    IN p_city VARCHAR(30),
+    IN p_state VARCHAR(30)
+)
+BEGIN
+    IF check_zip(p_zip) > 0 THEN
+        -- Raise a custom error if zip already exists
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Zip code already exists!';
+    ELSE
+        INSERT INTO zip_code_table VALUES (p_zip, p_city, p_state);
+        SELECT 'Inserted successfully' AS Message;
+    END IF;
+END //
+
+DELIMITER ;   -- reset delimiter back to semicolon
+
+# ---------- STEP 4 : TEST THE PROCEDURE ----------
+CALL insert_zip(431001, 'Aurangabad', 'Maharashtra');   -- first call: success
+CALL insert_zip(431001, 'Aurangabad', 'Maharashtra');   -- second call: error raised
+SELECT * FROM zip_code_table;
+
+# ---------- STEP 5 : CLEANUP ----------
+DROP PROCEDURE insert_zip;
+DROP FUNCTION check_zip;
+DROP TABLE zip_code_table;
+DROP DATABASE proc_demo;
+EXIT;
+
+# ========== CONCEPT SUMMARY ==========
+# • Stored Procedure = a named block of SQL code stored in the database. Can have IN/OUT/INOUT parameters.
+# • Function = similar to procedure but MUST return a single value and can be used in SELECT.
+# • DELIMITER = temporarily changes statement terminator to allow semicolons inside procedure body.
+# • SIGNAL = raises a custom error (SQLSTATE '45000' is for user‑defined exceptions).
+# • DECLARE = defines local variables within a BEGIN..END block.
+      </code>
+    </div>
+
+    <!-- 4. Cursor -->
+    <div class="card">
+      <div class="card-header">
+        <h3>4. PL/SQL Cursor – split into two tables</h3>
+        <button onclick="copyCode('code4', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code4" class="hidden">
+# ============================================
+# EXPERIMENT 4 : CURSOR (row‑by‑row processing)
+# ============================================
+# STEP‑BY‑STEP GUIDE: Use a cursor to split students into two tables based on department.
+
+# ---------- STEP 1 : LOGIN TO MYSQL ----------
+sudo mysql -u root -p
+
+# ---------- STEP 2 : CREATE DATABASE AND TABLES ----------
+CREATE DATABASE cursor_demo;
+USE cursor_demo;
+
+# Source table with student details
+CREATE TABLE StudentDetails (
+    roll INT PRIMARY KEY,
+    name VARCHAR(50),
+    dept VARCHAR(20)
+);
+INSERT INTO StudentDetails VALUES (1,'Alice','CS'), (2,'Bob','Civil'), (3,'Charlie','CS');
+
+# Target tables
+CREATE TABLE Computer(roll INT, name VARCHAR(50));
+CREATE TABLE Civil(roll INT, name VARCHAR(50));
+
+# ---------- STEP 3 : CREATE PROCEDURE WITH CURSOR ----------
+DELIMITER $$
+CREATE PROCEDURE split_students()
+BEGIN
+    DECLARE done INT DEFAULT FALSE;   -- loop control flag
+    DECLARE v_roll INT;
+    DECLARE v_name VARCHAR(50);
+    DECLARE v_dept VARCHAR(20);
+    
+    -- DECLARE CURSOR: defines the query we will process row by row
+    DECLARE cur CURSOR FOR SELECT roll, name, dept FROM StudentDetails;
+    
+    -- HANDLER: when there are no more rows, set done = TRUE
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+    
+    OPEN cur;   -- execute the query and make rows available
+    
+    read_loop: LOOP
+        FETCH cur INTO v_roll, v_name, v_dept;   -- get the next row
+        IF done THEN LEAVE read_loop; END IF;    -- exit if no more rows
+        
+        IF v_dept = 'CS' THEN
+            INSERT INTO Computer VALUES(v_roll, v_name);
+        ELSEIF v_dept = 'Civil' THEN
+            INSERT INTO Civil VALUES(v_roll, v_name);
+        END IF;
+    END LOOP;
+    
+    CLOSE cur;  -- release resources
+END$$
+DELIMITER ;
+
+# ---------- STEP 4 : EXECUTE AND VERIFY ----------
+CALL split_students();
+SELECT * FROM Computer;
+SELECT * FROM Civil;
+
+# ---------- STEP 5 : CLEANUP ----------
+DROP PROCEDURE split_students;
+DROP TABLE StudentDetails, Computer, Civil;
+DROP DATABASE cursor_demo;
+EXIT;
+
+# ========== CONCEPT SUMMARY ==========
+# • Cursor = a pointer that allows you to fetch rows one by one from a result set.
+# • Explicit Cursor = defined by the programmer (DECLARE CURSOR).
+# • Implicit Cursor = automatically created by MySQL for every DML statement.
+# • Lifecycle: DECLARE → OPEN → FETCH (in loop) → CLOSE.
+# • CONTINUE HANDLER = catches the "no more rows" condition.
+      </code>
+    </div>
+
+    <!-- 5. MongoDB CRUD -->
+    <div class="card">
+      <div class="card-header">
+        <h3>5. MongoDB – CRUD, save(), logical ops</h3>
+        <button onclick="copyCode('code5', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code5" class="hidden">
+# ============================================
+# EXPERIMENT 5 : MONGODB CRUD OPERATIONS
+# ============================================
+# ZERO TO HERO GUIDE: Install MongoDB and perform CRUD operations.
+
+# ---------- STEP 0 : INSTALL & START MONGODB (Ubuntu) ----------
+sudo apt update
+sudo apt install mongodb -y
+sudo systemctl start mongodb
+# MongoDB runs on port 27017 by default.
+
+# ---------- STEP 1 : ENTER MONGODB SHELL ----------
+mongosh
+# This opens the MongoDB interactive shell.
+
+# ---------- STEP 2 : CRUD OPERATIONS WITH EXPLANATIONS ----------
+use collegeDB;
+# 'use' switches to (or creates) a database named 'collegeDB'.
+
+# INSERT – CREATE documents
+db.students.insertOne({ name: "Aarya", age: 13, course: "Math", marks: 85 });
+# insertOne() adds a single document (record). MongoDB automatically adds an '_id' field if not provided.
+
+db.students.insertMany([
+    { name: "Rahul", age: 20, course: "CS", marks: 75 },
+    { name: "Sneha", age: 21, course: "IT", marks: 90 }
+]);
+# insertMany() adds multiple documents at once. The array contains each document as a JSON object.
+
+# READ – FIND documents
+db.students.find();
+# find() with no arguments returns all documents in the collection.
+
+db.students.find({ age: 20 });
+# Passing a query filter returns only documents where age equals 20.
+
+db.students.find({ age: 20, marks: 75 });
+# Multiple conditions act as AND – both must be true.
+
+# Logical operators
+db.students.find({ $or: [ { age: 20 }, { marks: { $gt: 80 } } ] });
+# $or: matches if ANY condition is true. $gt means "greater than".
+
+db.students.find({ age: { $ne: 20 } });
+# $ne: "not equal".
+
+# UPDATE – modify existing documents
+db.students.updateOne({ name: "Aarya" }, { $set: { marks: 95 } });
+# updateOne() updates the first document that matches the filter.
+# $set operator changes only the specified fields; other fields remain unchanged.
+
+db.students.updateMany({ course: "CS" }, { $set: { course: "Computer Science" } });
+# updateMany() updates all documents matching the filter.
+
+# DELETE – remove documents
+db.students.deleteOne({ name: "Rahul" });
+db.students.deleteMany({ marks: { $lt: 80 } });
+# $lt means "less than".
+
+# save() – upsert (update or insert)
+db.students.save({ _id: 1, name: "Aarya", age: 14, course: "Math", marks: 92 });
+# If a document with _id = 1 exists, it is completely replaced.
+# If not, a new document is inserted.
+
+# Pretty output
+db.students.find().pretty();
+
+# ---------- STEP 3 : EXIT ----------
+exit
+
+# ========== CONCEPT SUMMARY ==========
+# • MongoDB is a NoSQL document database. Data is stored as BSON (Binary JSON).
+# • Collection ≈ Table, Document ≈ Row.
+# • _id = primary key (ObjectId if not provided).
+# • Operators: $set, $gt, $lt, $ne, $or, $and.
+# • save() = replaces entire document if _id matches, else inserts.
+      </code>
+    </div>
+
+    <!-- 6. MongoDB 5 queries -->
+    <div class="card">
+      <div class="card-header">
+        <h3>6. MongoDB – 5 Essential Queries</h3>
+        <button onclick="copyCode('code6', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code6" class="hidden">
+# ============================================
+# EXPERIMENT 6 : FIVE MONGODB QUERIES
+# ============================================
+# STEP‑BY‑STEP GUIDE: Projection, sort, limit, $in.
+
+# ---------- STEP 1 : ENTER MONGODB SHELL ----------
+mongosh
+use collegeDB;
+
+# ---------- STEP 2 : INSERT SAMPLE DATA ----------
+db.products.insertMany([
+    { name: "Laptop", price: 50000, category: "Electronics", stock: 10 },
+    { name: "Mouse", price: 500, category: "Electronics", stock: 50 },
+    { name: "Desk", price: 8000, category: "Furniture", stock: 5 }
+]);
+
+# ---------- STEP 3 : FIVE QUERIES WITH EXPLANATIONS ----------
+# 1. Find with condition and comparison
+db.products.find({ category: "Electronics", price: { $gt: 1000 } });
+# Returns electronics with price > 1000.
+
+# 2. Projection – control which fields are returned
+db.products.find({}, { _id: 0, name: 1, price: 1 });
+# The second argument is the projection: 1 = include, 0 = exclude.
+# Here we hide _id and show only name and price.
+
+# 3. Sort – order results
+db.products.find().sort({ price: -1 });
+# 1 = ascending (small to large), -1 = descending (large to small).
+
+# 4. Limit – restrict number of documents
+db.products.find().limit(2);
+# Returns only the first 2 documents.
+
+# 5. $in operator – match any value in a list
+db.products.find({ category: { $in: ["Electronics", "Furniture"] } });
+# Equivalent to SQL: WHERE category IN ('Electronics','Furniture').
+
+# ---------- STEP 4 : EXIT ----------
+exit
+
+# ========== CONCEPT SUMMARY ==========
+# • Projection = selecting which fields to return (saves bandwidth).
+# • sort() = orders results; 1 ascending, -1 descending.
+# • limit() = caps the number of documents.
+# • $in = matches any value in the specified array.
+      </code>
+    </div>
+
+    <!-- 7. Indexing + Aggregation -->
+    <div class="card">
+      <div class="card-header">
+        <h3>7. MongoDB Indexing & Aggregation</h3>
+        <button onclick="copyCode('code7', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code7" class="hidden">
+# ============================================
+# EXPERIMENT 7 : INDEXING AND AGGREGATION
+# ============================================
+# STEP‑BY‑STEP GUIDE: Create indexes and use aggregation pipeline.
+
+# ---------- STEP 1 : ENTER MONGODB SHELL ----------
+mongosh
+use collegeDB;
+
+# ----- INDEXING -----
+db.products.createIndex({ price: 1 });
+# Creates an ascending index on the 'price' field. Indexes speed up queries.
+
+db.products.getIndexes();
+# Lists all indexes on the collection (including the default _id index).
+
+db.products.dropIndex({ price: 1 });
+# Removes the index.
+
+# ----- AGGREGATION PIPELINE -----
+db.sales.insertMany([
+    { product: "Laptop", quantity: 2, price: 50000 },
+    { product: "Mouse", quantity: 10, price: 500 },
+    { product: "Laptop", quantity: 1, price: 50000 }
+]);
+
+# 1. $group with $sum – total revenue per product
+db.sales.aggregate([
+    { $group: { 
+        _id: "$product",   # group by the 'product' field
+        totalRevenue: { $sum: { $multiply: ["$quantity", "$price"] } }
+    }}
+]);
+# $multiply calculates quantity * price for each document.
+# $sum adds them up per group.
+
+# 2. $avg – average price per product
+db.sales.aggregate([
+    { $group: { _id: "$product", avgPrice: { $avg: "$price" } } }
+]);
+
+# 3. $min and $max
+db.sales.aggregate([
+    { $group: { 
+        _id: "$product", 
+        minQty: { $min: "$quantity" }, 
+        maxQty: { $max: "$quantity" } 
+    }}
+]);
+
+# 4. $push – creates an array of all values
+db.sales.aggregate([
+    { $group: { _id: "$product", prices: { $push: "$price" } } }
+]);
+
+# 5. $addToSet – array of unique values only (no duplicates)
+db.sales.aggregate([
+    { $group: { _id: "$product", uniquePrices: { $addToSet: "$price" } } }
+]);
+
+# ---------- STEP 2 : EXIT ----------
+exit
+
+# ========== CONCEPT SUMMARY ==========
+# • Index = data structure that improves query performance (like a book index).
+# • Aggregation pipeline = sequence of stages ($match, $group, $project) that process data.
+# • $group = similar to SQL GROUP BY.
+# • Accumulators: $sum, $avg, $min, $max, $push, $addToSet.
+      </code>
+    </div>
+
+    <!-- 8. MapReduce -->
+    <div class="card">
+      <div class="card-header">
+        <h3>8. MongoDB MapReduce – total sales</h3>
+        <button onclick="copyCode('code8', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code8" class="hidden">
+# ============================================
+# EXPERIMENT 8 : MAPREDUCE
+# ============================================
+# STEP‑BY‑STEP GUIDE: Use MapReduce to compute total sales per product.
+
+# ---------- STEP 1 : ENTER MONGODB SHELL ----------
+mongosh
+use collegeDB;
+
+# ---------- STEP 2 : INSERT SAMPLE DATA ----------
+db.orders.insertMany([
+    { _id: 1, product: "Laptop", qty: 2, price: 50000 },
+    { _id: 2, product: "Mobile", qty: 5, price: 20000 },
+    { _id: 3, product: "Laptop", qty: 1, price: 50000 },
+    { _id: 4, product: "Tablet", qty: 3, price: 30000 }
+]);
+
+# ---------- STEP 3 : DEFINE MAP AND REDUCE FUNCTIONS ----------
+# Map function: runs on every document, emits key-value pairs.
+var mapFn = function() {
+    emit(this.product, this.qty * this.price);
+};
+# 'this' refers to the current document.
+# Emits the product name as key, and revenue (qty * price) as value.
+
+# Reduce function: takes all values for a key and combines them.
+var reduceFn = function(key, values) {
+    return Array.sum(values);
+};
+# Sums up all revenues for a given product.
+
+# ---------- STEP 4 : RUN MAPREDUCE ----------
+db.orders.mapReduce(mapFn, reduceFn, { out: "total_sales" });
+# Stores result in 'total_sales' collection.
+
+# ---------- STEP 5 : VIEW RESULTS ----------
+db.total_sales.find().pretty();
+
+# ---------- STEP 6 : EXIT ----------
+exit
+
+# ========== CONCEPT SUMMARY ==========
+# • MapReduce = a data processing model for aggregating large datasets.
+# • Map phase = processes each document and emits key‑value pairs.
+# • Reduce phase = aggregates values for each key.
+# • In MongoDB, aggregation pipeline is usually preferred; MapReduce is for complex custom logic.
+      </code>
+    </div>
+
+    <!-- 9. Python + MongoDB -->
+    <div class="card">
+      <div class="card-header">
+        <h3>9. Python + MongoDB (CRUD)</h3>
+        <button onclick="copyCode('code9', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code9" class="hidden">
+# ============================================
+# EXPERIMENT 9 : MONGODB WITH PYTHON
+# ============================================
+# STEP‑BY‑STEP GUIDE: Python script to perform CRUD operations on MongoDB.
+# Save as 'script.py' and run: python3 script.py
+
+# ---------- STEP 0 : INSTALL PYMONGO (one time) ----------
+# pip3 install pymongo
+
+# ---------- STEP 1 : WRITE THE PYTHON SCRIPT ----------
+import pymongo
+
+# 1. Connect to MongoDB server (default localhost:27017)
+client = pymongo.MongoClient("mongodb://localhost:27017/")
+# MongoClient handles the connection.
+
+# 2. Select database and collection
+db = client["collegeDB"]           # database name
+col = db["students"]               # collection name
+
+# 3. CREATE – insert one document
+doc = {"_id": 1, "name": "Aarya", "age": 25, "marks": 90}
+col.insert_one(doc)                # inserts the dictionary as a document
+print("Inserted:", doc)
+
+# 4. READ – find all documents
+print("\nAll students:")
+for student in col.find():         # find() returns a cursor; iterate to get each doc
+    print(student)
+
+# 5. UPDATE – set marks to 95 where _id = 1
+col.update_one({"_id": 1}, {"$set": {"marks": 95}})
+print("\nUpdated marks of Aarya to 95")
+
+# 6. DELETE – remove document with _id = 1
+col.delete_one({"_id": 1})
+print("Deleted document with _id=1")
+
+# 7. Close connection
+client.close()
+
+# ========== CONCEPT SUMMARY ==========
+# • pymongo = official MongoDB driver for Python.
+# • Methods mirror the mongo shell: insert_one, find, update_one, delete_one.
+      </code>
+    </div>
+
+    <!-- 10. Three‑tier (Node.js) -->
+    <div class="card">
+      <div class="card-header">
+        <h3>10. Three‑Tier App (Node.js + Express + MySQL)</h3>
+        <button onclick="copyCode('code10', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="code10" class="hidden">
+// ============================================
+// EXPERIMENT 10 : THREE‑TIER WEB APPLICATION
+// ============================================
+// STEP‑BY‑STEP GUIDE: Build a web app with Node.js, Express, and MySQL.
+// Save as 'app.js'. Run: node app.js
+
+// ---------- STEP 0 : INSTALL DEPENDENCIES ----------
+// npm install express mysql2
+
+// ---------- STEP 1 : WRITE THE CODE ----------
+const express = require('express');   // web framework
+const mysql = require('mysql2');      // MySQL driver
+const app = express();
+
+// Middleware to parse form data (application/x-www-form-urlencoded)
+app.use(express.urlencoded({ extended: true }));
+
+// Data Tier – MySQL connection
+const db = mysql.createConnection({
+    host: 'localhost',
+    user: 'root',
+    password: 'yourpassword',   // ⚠️ change to your MySQL root password
+    database: 'three_tier_db'
+});
+db.connect(err => { if (err) throw err; console.log('MySQL connected'); });
+
+// Create table if it doesn't exist
+db.query(`CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(100)
+)`);
+
+// Presentation Tier – HTML form
+app.get('/', (req, res) => {
+    res.send(`
+        <h2>Add User</h2>
+        <form method="POST" action="/add">
+            Name: <input name="name" required><br>
+            Email: <input name="email" type="email" required><br>
+            <button type="submit">Add</button>
+        </form>
+        <hr>
+        <a href="/users">View All Users</a>
+    `);
+});
+
+// Application Tier – handle form submission (POST /add)
+app.post('/add', (req, res) => {
+    const { name, email } = req.body;
+    // Use parameterized query (?) to prevent SQL injection
+    db.query('INSERT INTO users (name, email) VALUES (?, ?)', [name, email], (err) => {
+        if (err) return res.send('Error');
+        res.redirect('/');
+    });
+});
+
+// Display all users
+app.get('/users', (req, res) => {
+    db.query('SELECT * FROM users', (err, results) => {
+        if (err) return res.send('Error');
+        let html = '<h2>User List</h2><ul>';
+        results.forEach(u => { html += `<li>${u.name} - ${u.email}</li>`; });
+        html += '</ul><a href="/">Add more</a>';
+        res.send(html);
+    });
+});
+
+// Start server
+app.listen(3000, () => console.log('Server running on http://localhost:3000'));
+
+// ========== CONCEPT SUMMARY ==========
+// • Three‑tier architecture separates concerns:
+//   - Presentation Tier: HTML/CSS (user interface)
+//   - Application Tier: Node.js/Express (business logic)
+//   - Data Tier: MySQL (data storage)
+// • Benefits: scalability, maintainability, security.
+      </code>
+    </div>
+
+    <!-- VIVA Q&A CARD -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🎤 Viva Voce – DBMS Questions & Answers</h3>
+        <button onclick="copyCode('viva', this)">Copy</button>
+      </div>
+      <pre><code>JUST COPY</code></pre>
+      <code id="viva" class="hidden">
+# ============================================
+# DBMS VIVA QUESTIONS & ANSWERS
+# ============================================
+
+Q1: What is DBMS? Advantages over file system?
+A: DBMS (Database Management System) is software that manages databases.
+   Advantages: reduces data redundancy, ensures consistency, allows concurrent access,
+   provides security, backup and recovery.
+
+Q2: Explain ACID properties.
+A: Atomicity – all or nothing (transaction completes fully or not at all).
+   Consistency – data remains valid before and after transaction.
+   Isolation – concurrent transactions do not interfere.
+   Durability – committed changes persist even after system failure.
+
+Q3: Difference between TRUNCATE, DELETE, DROP.
+A: TRUNCATE (DDL) removes all rows quickly, resets auto-increment, cannot rollback easily.
+   DELETE (DML) removes rows conditionally (WHERE), logged row‑by‑row, slower.
+   DROP removes the table structure completely.
+
+Q4: What is a View? Can we update a view?
+A: A View is a virtual table based on a SELECT query. It does not store data.
+   Views are updatable only if they map directly to a single base table without
+   aggregates, DISTINCT, or GROUP BY.
+
+Q5: Normalization vs Denormalization.
+A: Normalization eliminates redundancy and anomalies by splitting tables (1NF,2NF,3NF,BCNF).
+   Denormalization intentionally adds redundancy to improve read performance.
+
+Q6: Types of JOINs.
+A: INNER JOIN – returns rows with matching values in both tables.
+   LEFT JOIN – all rows from left table + matched rows from right (NULL if no match).
+   RIGHT JOIN – all rows from right table + matched rows from left.
+   FULL OUTER JOIN – all rows from both tables.
+   CROSS JOIN – Cartesian product.
+
+Q7: What is an Index? How does it work?
+A: An index is a data structure (usually B‑Tree) that speeds up data retrieval.
+   Without an index, the database performs a full table scan.
+
+Q8: SQL vs NoSQL.
+A: SQL databases have a fixed schema, support ACID transactions, and are relational.
+   NoSQL databases have flexible schema, scale horizontally, and follow CAP theorem.
+
+Q9: Explain CAP theorem.
+A: In a distributed system, you can guarantee only two of: Consistency, Availability,
+   Partition tolerance. MongoDB typically chooses CP or AP depending on configuration.
+
+Q10: What is a transaction? Isolation levels?
+A: A transaction is a logical unit of work. Isolation levels: Read Uncommitted,
+    Read Committed, Repeatable Read, Serializable (trade‑off between consistency and concurrency).
+
+Q11: Stored Procedure vs Trigger.
+A: Stored Procedure is explicitly called by the user/application.
+   Trigger automatically executes in response to INSERT/UPDATE/DELETE events.
+
+Q12: What is sharding in MongoDB?
+A: Sharding is horizontal partitioning – distributing data across multiple servers
+    to handle large datasets and high throughput.
+      </code>
+    </div>
+
+  </div>
+
+  <footer>
+    ✅ Every copied code includes full installation steps, line‑by‑line SQL teaching, and concept summary.
+  </footer>
+
+  <script>
+    function copyCode(id, btn) {
+      const codeElem = document.getElementById(id);
+      if (!codeElem) return;
+      const code = codeElem.innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        btn.innerText = "✔ Copied";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.innerText = "Copy";
+          btn.classList.remove("copied");
+        }, 1400);
+      }).catch(err => {
+        console.error("Copy failed", err);
+        alert("Unable to copy. Select and copy manually.");
+      });
+    }
+  </script>
+</body>
+</html>
